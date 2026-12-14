@@ -1,0 +1,14 @@
+{
+  "name": "securepayapi",
+  "owner": {
+    "name": "securepayAPI",
+    "email": "support@securepayapi.com"
+  },
+  "plugins": [
+    {
+      "name": "securepayapi",
+      "source": "./",
+      "description": "Integrate securepayAPI card payments (intents, widget, hosted checkout, subscriptions)."
+    }
+  ]
+}

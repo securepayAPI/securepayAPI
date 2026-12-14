@@ -1,0 +1,24 @@
+{
+  "name": "securepayapi",
+  "version": "0.1.0",
+  "description": "Integrate securepayAPI card payments: server-side Payment Intents, the embedded card widget with 3-D Secure, hosted checkout links and subscriptions. USD only on the API; no public refund API.",
+  "author": {
+    "name": "securepayAPI (Lumiria LLC)"
+  },
+  "skills": "./skills",
+  "interface": {
+    "capabilities": [],
+    "category": "Finance",
+    "developerName": "securepayAPI",
+    "displayName": "securepayAPI",
+    "shortDescription": "Card payments API and embeddable widget.",
+    "longDescription": "Agent skill for integrating securepayAPI: create a payment intent on the server with the secret key, mount the widget with the client secret, then re-read the payment on the server to confirm. Honest limits: API, widget and subscriptions are USD only, there is no public refund API, the hosted page cannot be branded.",
+    "defaultPrompt": [
+      "Add securepayAPI card checkout to this app",
+      "Create a payment intent and mount the securepayAPI widget",
+      "Confirm a securepayAPI payment on the server after notify_url"
+    ],
+    "websiteURL": "https://securepayapi.com",
+    "supportURL": "https://doc.securepayapi.com"
+  }
+}
