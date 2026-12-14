@@ -1,3 +1,9 @@
 node_modules/
 .env
 .env.*
+*.tgz
+# made by packages/node/sync-docs.mjs before packing
+packages/node/index.d.mts
+packages/node/AGENTS.md
+packages/node/LICENSE
+packages/node/skills/

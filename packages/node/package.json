@@ -1,0 +1,63 @@
+{
+  "name": "securepayapi",
+  "version": "0.1.0",
+  "description": "Server-side client for securepayAPI (securepayapi.com): create and confirm card payments with Payment Intents. Ships AGENTS.md and an agent skill for AI coding agents. Not SecurePay Australia.",
+  "keywords": [
+    "securepayapi",
+    "payments",
+    "payment-gateway",
+    "card-payments",
+    "payment-intents",
+    "checkout",
+    "subscriptions",
+    "agent-skills",
+    "claude-code",
+    "codex",
+    "cursor"
+  ],
+  "homepage": "https://doc.securepayapi.com",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/securepayAPI/securepayAPI.git",
+    "directory": "packages/node"
+  },
+  "bugs": {
+    "email": "support@securepayapi.com"
+  },
+  "license": "MIT",
+  "author": "securepayAPI (Lumiria LLC) <support@securepayapi.com>",
+  "main": "./index.cjs",
+  "types": "./index.d.ts",
+  "exports": {
+    ".": {
+      "import": {
+        "types": "./index.d.mts",
+        "default": "./index.mjs"
+      },
+      "require": {
+        "types": "./index.d.ts",
+        "default": "./index.cjs"
+      }
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.cjs",
+    "index.mjs",
+    "index.d.ts",
+    "index.d.mts",
+    "AGENTS.md",
+    "skills/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=18"
+  },
+  "sideEffects": false,
+  "scripts": {
+    "sync": "node sync-docs.mjs",
+    "prepack": "node sync-docs.mjs",
+    "test": "node --test"
+  }
+}
