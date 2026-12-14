@@ -51,7 +51,7 @@ happened. \`paymentIntents.create\` is never retried by the client.
 
 const guide = readFileSync(join(root, 'AGENTS.md'), 'utf8').replace(/\r\n/g, '\n');
 const shapeAt = guide.indexOf('## Shape\n');
-const noPackage = /- There is no SDK package to install yet[^\n]*\n(?:  [^\n]*\n)*/;
+const noPackage = /- In Node there is a server-side client: `npm install securepayapi`[^\n]*\n(?:  [^\n]*\n)*/;
 let packaged = guide;
 if (noPackage.test(packaged)) {
   packaged = packaged.replace(noPackage, "- In Node use this package's `SecurePayAPI` (see the section at the top); the\n  plain HTTPS calls below show what it sends.\n");

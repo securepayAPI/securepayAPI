@@ -28,7 +28,14 @@ field names are our own; they are all in `AGENTS.md`.
 2. Browser mounts the widget with the publishable key (`sp_client_...`) and the intent's `client_secret`. Card entry and 3-D Secure run inside the widget.
 3. Server reads the intent back and fulfils only on `succeeded`.
 
-Working examples:
+In Node there is a server-side client that carries this guide and the skill
+inside it (`node_modules/securepayapi/AGENTS.md`), source in `packages/node/`:
+
+```
+npm install securepayapi
+```
+
+Working examples (plain HTTPS calls, no client package):
 
 - `examples/node-express/`: Node 18+, no dependencies besides Express.
 - `examples/php-plain/`: plain PHP, no framework, for any shared host.
@@ -51,8 +58,9 @@ links for agencies and consultants.
 - No public refund API yet; refunds are made in the merchant dashboard.
 - The hosted payment page cannot be branded (no logo or colours).
 - Live keys come after the account passes review; no time is promised here.
-- There is no SDK package to install yet: the integration is plain HTTPS calls
-  and one script tag, as in the examples.
+- The only client package so far is the Node one (`npm install securepayapi`);
+  in any other language the integration is plain HTTPS calls and one script
+  tag, as in the examples.
 - securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
   Packages named `securepay` on npm and PyPI belong to unrelated companies and
   do not talk to this API; do not install them for it.

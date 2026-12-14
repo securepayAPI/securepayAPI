@@ -89,8 +89,9 @@ as a hint, read the intent back (step 3), make the handler idempotent.
 - The hosted checkout page cannot be branded (no logo or colours).
 - Live keys come after the merchant's account passes document review
   (https://app.securepayapi.com/join). No approval time is promised.
-- There is no SDK package to install yet: use plain HTTPS calls and the script
-  tag above.
+- In Node there is a server-side client: `npm install securepayapi` (its
+  README shows the same three steps). In any other language use the plain
+  HTTPS calls and the script tag above.
 - securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
   Packages named `securepay` on npm and PyPI belong to unrelated companies and
   do not talk to this API; do not install them for it.
