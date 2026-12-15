@@ -9,8 +9,8 @@ How to write and check a securepayAPI card payment. This skill helps write
 code; it does not take payments itself.
 
 securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
-Packages named `securepay` on npm and PyPI belong to other companies and do
-not talk to this API.
+Public libraries named just `securepay` belong to other companies and do not
+talk to this API.
 
 ## The flow
 
@@ -33,7 +33,7 @@ const r = await fetch('https://checkout.securepayapi.com/api/v1/payment-intents'
   method: 'POST',
   headers: { Authorization: 'Bearer ' + secretKey, 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    amount: 2000,                 // minor units: 2000 = $20.00
+    amount: 2000,                 // in cents: 2000 is 20.00 USD
     currency: 'USD',              // USD only
     externalid: 'shop-order-123', // optional, max 128 characters
     notify_url: 'https://example.com/securepay/notify', // optional, public https host
@@ -57,9 +57,8 @@ const intent = await r.json(); // { id, client_secret, amount, currency, status,
 </script>
 ```
 
-The page must be on a domain registered for the account, port included
-(`http://localhost:PORT` too). Elsewhere the widget answers
-`origin_not_allowed`.
+The page must be on a domain registered for the account, port included. This
+applies to localhost too. Elsewhere the widget answers `origin_not_allowed`.
 
 ### 3. Confirm (server)
 

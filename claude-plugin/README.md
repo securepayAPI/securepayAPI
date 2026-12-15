@@ -30,5 +30,5 @@ Privacy policy: https://app.securepayapi.com/legal/privacy
 ## Links
 
 - Documentation: https://doc.securepayapi.com
-- Examples and client packages: https://github.com/securepayAPI/securepayAPI
+- Source code and examples: https://github.com/securepayAPI/securepayAPI
 - Support: support@securepayapi.com
