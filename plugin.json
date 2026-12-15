@@ -1,7 +1,7 @@
 {
   "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
   "name": "securepayapi",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "description": "Integrate securepayAPI card payments: Payment Intents, the embedded card widget with 3-D Secure, hosted checkout and subscriptions. An agent skill plus read-only search over the docs. USD only on the API; no public refund API.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",
