@@ -1,0 +1,28 @@
+{
+  "name": "securepayapi",
+  "version": "0.2.1",
+  "description": "securepayAPI card payments: Payment Intents, embedded widget, hosted checkout, subscriptions. Agent skill for integrating and debugging.",
+  "author": {
+    "name": "securepayAPI (Lumiria LLC)",
+    "email": "support@securepayapi.com"
+  },
+  "homepage": "https://doc.securepayapi.com",
+  "privacyPolicyUrl": "https://app.securepayapi.com/legal/privacy",
+  "repository": "https://github.com/securepayAPI/securepayAPI",
+  "license": "MIT",
+  "keywords": [
+    "payments",
+    "checkout",
+    "cards",
+    "payment-intents",
+    "subscriptions",
+    "woocommerce",
+    "whmcs"
+  ],
+  "mcpServers": {
+    "securepayapi-docs": {
+      "type": "http",
+      "url": "https://doc.securepayapi.com/mcp"
+    }
+  }
+}
