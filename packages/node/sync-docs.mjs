@@ -19,10 +19,6 @@ for (const name of ['LICENSE', 'skills']) {
   cpSync(from, join(here, name), { recursive: true });
 }
 
-// claude-plugin/ is the folder submitted to Claude's plugin directory, which takes
-// no code and no AGENTS.md; its copy of the skill is committed.
-cpSync(join(root, 'skills'), join(root, 'claude-plugin', 'skills'), { recursive: true });
-
 const NODE_SECTION = `## In Node (this package)
 
 \`\`\`js
