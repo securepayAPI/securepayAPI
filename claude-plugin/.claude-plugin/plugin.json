@@ -1,13 +1,17 @@
 {
   "name": "securepayapi",
+  "displayName": "securepayAPI",
   "version": "0.2.1",
-  "description": "securepayAPI card payments: Payment Intents, embedded widget, hosted checkout, subscriptions. Agent skill for integrating and debugging.",
+  "description": "Helps Claude integrate and debug securepayAPI card payments: Payment Intents, the embedded checkout widget, hosted checkout, subscriptions and webhooks. Instructions and read-only documentation; it does not move money or access any account.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",
     "email": "support@securepayapi.com"
   },
   "homepage": "https://doc.securepayapi.com",
+  "documentationUrl": "https://doc.securepayapi.com",
   "privacyPolicyUrl": "https://app.securepayapi.com/legal/privacy",
+  "termsOfServiceUrl": "https://app.securepayapi.com/legal/terms",
+  "supportUrl": "https://securepayapi.com/#contact",
   "repository": "https://github.com/securepayAPI/securepayAPI",
   "license": "MIT",
   "keywords": [
