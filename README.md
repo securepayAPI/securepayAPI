@@ -22,18 +22,41 @@ field names are our own; they are all in `AGENTS.md`.
 | Cursor, any other agent | the repo root has `AGENTS.md`; copy it, or point the agent at https://doc.securepayapi.com/agents.md |
 | Cloud agents without internet | this repository is readable where only code hosts are allowed: `AGENTS.md` at the root is the whole integration, with no link that must be followed |
 
+## Docs over MCP
+
+The documentation is also a public MCP server (Streamable HTTP), listed in the
+official MCP Registry as `com.securepayapi/docs`:
+
+```
+https://doc.securepayapi.com/mcp
+```
+
+It is read-only and needs no account or API key. Three tools: `search_docs`,
+`get_page`, `list_pages`. It cannot create payments or read an account. The
+plugins and the extension above connect it for you; to add only the server:
+
+```
+claude mcp add --transport http securepayapi-docs https://doc.securepayapi.com/mcp
+```
+
+Cursor and VS Code settings: https://doc.securepayapi.com/for-ai-agents
+
 ## The integration in three steps
 
 1. Server creates a payment intent with the secret key (`sp_secret_...`), amount in cents, USD.
 2. Browser mounts the widget with the publishable key (`sp_client_...`) and the intent's `client_secret`. Card entry and 3-D Secure run inside the widget.
 3. Server reads the intent back and fulfils only on `succeeded`.
 
-In Node there is a server-side client that carries this guide and the skill
-inside it (`node_modules/securepayapi/AGENTS.md`), source in `packages/node/`:
+For Node and PHP there is a server-side client that carries this guide and the
+skill inside it:
 
 ```
 npm install securepayapi
+composer require securepayapi/securepayapi-php
 ```
+
+Sources: `packages/node/` here, and
+https://github.com/securepayAPI/securepayapi-php for PHP (7.4 or newer).
 
 Working examples (plain HTTPS calls, no client package):
 
@@ -58,9 +81,8 @@ links for agencies and consultants.
 - No public refund API yet; refunds are made in the merchant dashboard.
 - The hosted payment page cannot be branded (no logo or colours).
 - Live keys come after the account passes review; no time is promised here.
-- The only client package so far is the Node one (`npm install securepayapi`);
-  in any other language the integration is plain HTTPS calls and one script
-  tag, as in the examples.
+- Client packages exist for Node and PHP only; in any other language the
+  integration is plain HTTPS calls and one script tag, as in the examples.
 - securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
   Packages named `securepay` on npm and PyPI belong to unrelated companies and
   do not talk to this API; do not install them for it.

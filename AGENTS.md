@@ -90,8 +90,9 @@ as a hint, read the intent back (step 3), make the handler idempotent.
 - Live keys come after the merchant's account passes document review
   (https://app.securepayapi.com/join). No approval time is promised.
 - In Node there is a server-side client: `npm install securepayapi` (its
-  README shows the same three steps). In any other language use the plain
-  HTTPS calls and the script tag above.
+  README shows the same three steps).
+- For PHP the client is `composer require securepayapi/securepayapi-php`.
+  In any other language use the plain HTTPS calls and the script tag above.
 - securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
   Packages named `securepay` on npm and PyPI belong to unrelated companies and
   do not talk to this API; do not install them for it.
@@ -100,4 +101,5 @@ as a hint, read the intent back (step 3), make the handler idempotent.
 
 - https://doc.securepayapi.com/llms.txt
 - https://doc.securepayapi.com/agents.md
+- MCP server with the docs, read-only, no key: https://doc.securepayapi.com/mcp
 - Subscriptions, hosted checkout, invoices, WooCommerce, WHMCS: see the docs.

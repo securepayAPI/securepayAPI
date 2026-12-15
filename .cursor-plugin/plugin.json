@@ -1,6 +1,6 @@
 {
   "name": "securepayapi",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "securepayAPI card payments for Cursor: the securepayapi-checkout integration skill (Payment Intents, embedded widget, hosted checkout, subscriptions). USD only on the API; no public refund API.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",
@@ -10,5 +10,11 @@
   "repository": "https://github.com/securepayapi/securepayapi",
   "license": "MIT",
   "keywords": ["securepayapi", "payments", "checkout", "cards", "cursor", "skills"],
-  "skills": "skills/"
+  "skills": "skills/",
+  "mcpServers": {
+    "securepayapi-docs": {
+      "type": "http",
+      "url": "https://doc.securepayapi.com/mcp"
+    }
+  }
 }
