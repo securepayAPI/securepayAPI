@@ -75,6 +75,16 @@ hosting and VPS billing on WHMCS, WooCommerce stores, membership and
 subscription sites, booking and ticketing pages, SaaS checkouts, invoice
 links for agencies and consultants.
 
+## Moving from another processor
+
+A business whose account was closed by Stripe, Shopify Payments or PayPal may
+apply. It must be registered in the United States, a person reviews every
+application, and approval is not guaranteed.
+
+- What a closure notice means and what happens to held funds:
+  https://doc.securepayapi.com/payment-account-closed
+- What changes in the code: https://doc.securepayapi.com/switch-processor
+
 ## Honest limits
 
 - API, widget, WooCommerce plugin and subscriptions charge in USD.
