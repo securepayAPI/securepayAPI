@@ -1,6 +1,6 @@
 {
   "name": "securepayapi",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Server-side client for securepayAPI (securepayapi.com): create and confirm card payments with Payment Intents. Ships AGENTS.md and an agent skill for AI coding agents. Not SecurePay Australia.",
   "keywords": [
     "securepayapi",
