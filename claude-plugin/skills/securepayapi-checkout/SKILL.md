@@ -6,21 +6,37 @@ description: Integrate card payments with securepayAPI (securepayapi.com) - Paym
 # securepayAPI checkout integration
 
 How to write and check a securepayAPI card payment. This skill helps write
-code; it does not take payments itself.
+code for one-time payments through the embedded widget; it does not take
+payments itself. The steps below are the embedded widget; for hosted checkout
+pages and subscriptions read their pages, linked at the end. It is maintained by
+securepayAPI, the company that runs the service.
 
 securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
 Public libraries named just `securepay` belong to other companies and do not
 talk to this API.
 
+## Requirements
+
+- securepayAPI is a commercial service. A merchant account supplies the API
+  keys; reading the documentation needs none.
+- A server is required: the secret key must never reach a browser.
+- The domain that shows the widget must be registered on the account. The
+  account's own website and its subdomains are; securepayAPI adds any other on
+  request, `localhost` with its port included.
+- Building and testing happen in sandbox mode, which moves no money.
+
 ## The flow
 
-1. **Server**: create a payment intent with the secret key and the order's
-   exact amount. Store the intent `id` on the order and hand the
-   `client_secret` to that customer's page.
+1. **Server**: freeze the order, check that it is priced in USD, then create a
+   payment intent with the secret key and the order's exact amount. Store the
+   intent `id` on the order and hand the `client_secret` to that customer's
+   page.
 2. **Browser**: mount the widget with the publishable key and the
    `client_secret`. The card is typed into an iframe served by securepayAPI,
    and 3-D Secure runs inside it, so card data never reaches the merchant.
-3. **Server**: read the intent back and fulfil only when it is `succeeded`.
+3. **Server**: read the intent back and fulfil only when it is `succeeded`. Run
+   this check from the server's own triggers too, not only from the browser
+   callback: the customer may close the page right after paying.
 
 The base URL is `https://checkout.securepayapi.com`. Keys come from the
 dashboard: `sp_client_...` is publishable, `sp_secret_...` stays on the server.
@@ -28,18 +44,23 @@ dashboard: `sp_client_...` is publishable, `sp_secret_...` stays on the server.
 ### 1. Create the intent (server)
 
 ```js
-// secretKey comes from the server's own configuration
+// order was claimed and frozen first, see "Rules that decide money"
+if (order.currency !== 'USD') throw new Error('securepayAPI charges USD only');
+
+// secretKey and paymentMode ('sandbox' or 'live') come from the server's own
+// configuration; steps 1 and 3 use the same paymentMode
 const r = await fetch('https://checkout.securepayapi.com/api/v1/payment-intents', {
   method: 'POST',
   headers: { Authorization: 'Bearer ' + secretKey, 'Content-Type': 'application/json' },
   body: JSON.stringify({
-    amount: 2000,                 // in cents: 2000 is 20.00 USD
+    amount: order.amount,         // in cents: 2000 is 20.00 USD
     currency: 'USD',              // USD only
     externalid: 'shop-order-123', // optional, max 128 characters
-    notify_url: 'https://example.com/securepay/notify', // optional, public https host
-    mode: 'sandbox',              // or 'live'; fixed at creation
+    notify_url: 'https://example.com/securepay/notify', // public https host, triggers step 3
+    mode: paymentMode,            // fixed at creation
   }),
 });
+if (!r.ok) throw new Error('intent not created: HTTP ' + r.status);
 const intent = await r.json(); // { id, client_secret, amount, currency, status, mode }
 ```
 
@@ -66,13 +87,62 @@ applies to localhost too. Elsewhere the widget answers `origin_not_allowed`.
 const r = await fetch(
   'https://checkout.securepayapi.com/api/v1/payment-intents/' + order.intentId,
   { headers: { Authorization: 'Bearer ' + secretKey } });
+if (!r.ok) throw new Error('intent not read: HTTP ' + r.status); // unknown, not unpaid
 const pi = await r.json();
-const paid = pi.status === 'succeeded' && pi.amount === order.amount
-  && pi.currency === 'USD' && pi.mode === 'live';
+const matches = pi.amount === order.amount && order.currency === 'USD'
+  && pi.currency === order.currency && pi.mode === paymentMode;
+
+let result;
+if (pi.status === 'succeeded') result = matches ? 'paid' : 'mismatch';
+else if (pi.status === 'processing') result = 'processing';
+else if (pi.status === 'requires_payment' || pi.status === 'failed') result = 'unpaid';
+else throw new Error('unknown intent status: ' + pi.status); // not unpaid
 ```
 
-In a sandbox test compare `mode` with `sandbox` instead, and never ship goods
-for a sandbox payment.
+| Result | What to do |
+| --- | --- |
+| `paid` | Fulfil once |
+| `mismatch` | The payment succeeded but is not the one this order expects. Do not fulfil, alert a person |
+| `processing` | Sent, not final. Do not fulfil and do not charge again, read it later |
+| `unpaid` | Nothing was charged so far. The customer can still pay until `expires_at` |
+
+Keep the four results apart: a `mismatch` treated as `unpaid` hides a charge.
+
+Run this one function from three places, and make fulfilment happen once:
+
+- the request the page sends after `onSuccess`;
+- the `notify_url` handler;
+- a scheduled job that reads every stored intent whose order is still unpaid.
+  Notifications stop after a few tries, so without this job a paid order can
+  stay unfulfilled.
+
+The job stops reading an intent only after one of these:
+
+- the result is `paid`: fulfil;
+- the result is `mismatch`: alert a person. If the intent's `mode` is `live` the
+  customer was charged, so that person honours or refunds it;
+- it was read once more **after** `expires_at` and the result is `unpaid`:
+  nothing was charged. A read made before expiry is not enough, the
+  payment may have landed since.
+
+An intent that still reads `processing` after `expires_at` is not final. Alert a
+person once, do not mark the order unpaid, and keep reading it at growing
+intervals until it reaches one of the results above. A read that fails is not an
+answer either: try it again.
+
+With `paymentMode` set to `sandbox`, a paid result only proves that the test
+worked: never ship goods for it.
+
+## Intent statuses
+
+An expired intent has no status of its own: compare `expires_at` with the clock.
+
+| Status | Meaning | What to do |
+| --- | --- | --- |
+| `requires_payment` | Nothing was charged; also while the customer is still paying | Keep the widget open, the customer can pay |
+| `processing` | The charge was sent, the result is not final | Do not fulfil and do not ask for payment again; read it later |
+| `succeeded` | The payment was captured | Fulfil once, after the checks in step 3 |
+| `failed` | The last charge was declined, nothing was taken | The same intent takes another card |
 
 ## Rules that decide money
 
@@ -86,9 +156,28 @@ for a sandbox payment.
 - **An intent that reads `processing` means the charge was sent.** It is neither
   paid nor unpaid; read it again later.
 - **Confirm the intent you stored on the order**, never an id the browser sends.
-- **Creating an intent has no idempotency key.** Every call makes a new intent.
-  On a timeout, check your own store before creating another. An intent lives
-  7 days.
+- **Creating an intent has no idempotency key, so keep one per order yourself.**
+  Every call makes a new intent, and there is no lookup by order number. Claim
+  the order atomically before the call (see the next rule), and give a
+  repeated or concurrent request the stored intent. The `client_secret`
+  is shown only in the create answer: store it with the `id`, protected like a
+  password.
+- **Freeze the order in the same transaction that claims it**, before its amount
+  is read and the API is called. From then on reject changes to its items, total
+  and currency. Otherwise a cart edit can land while the intent is being created,
+  and the customer pays an amount that no longer matches the order.
+- **A frozen order stays frozen.** The API cannot change an intent's amount or
+  cancel it, so a page left open can still pay the old amount. If the cart must
+  change, make a new order with its own intent and keep checking the old one. If
+  the old one is paid, honour that order or refund it in the dashboard; never
+  drop it silently.
+- **A lost answer to a create call charges nothing.** An intent can be paid only
+  with its `client_secret`, and that one never reached a page. Release the claim,
+  keep the order frozen, and create again.
+- **Reuse the stored intent for every attempt.** After a decline it reads
+  `failed` and the same intent takes another card. It lives 7 days. Replace it
+  only after `expires_at`, and never while it reads `processing` or
+  `succeeded`.
 - **Never remove or re-create the widget, change the `clientSecret` or navigate
   away while a payment is active**: a wallet sheet or a 3-D Secure challenge may
   be open inside the iframe.
@@ -120,7 +209,13 @@ Report each item to the user as done, not done or not applicable:
 
 - the amount is computed on the server;
 - the secret key is absent from page code, logs and the repository;
+- `paymentMode` is `live` in production: the keys are the same in sandbox, so a
+  shop left in sandbox would fulfil payments made with public test cards;
 - fulfilment depends on step 3 only, and runs once per order;
+- an order is fulfilled even when the customer closes the page after paying;
+- the order is frozen before its intent is created, and orders not in USD are
+  refused;
+- a charge that does not match its order, or stays `processing`, reaches a person;
 - `pending` and `processing` never lead to a second charge;
 - the live domain is registered for the account;
 - a successful payment, a decline and a 3-D Secure payment were tried in
@@ -133,6 +228,9 @@ The plugin's documentation server can search the same pages.
 
 - Payment Intents: https://doc.securepayapi.com/payment-intents
 - API reference: https://doc.securepayapi.com/api-reference
+- Webhooks: https://doc.securepayapi.com/webhooks
+- Subscriptions: https://doc.securepayapi.com/recurring-payments
+- Hosted checkout: https://doc.securepayapi.com/hosted-checkout
 - Sandbox and test cards: https://doc.securepayapi.com/sandbox
 - All pages: https://doc.securepayapi.com
 

@@ -2,9 +2,10 @@
 // Minimal securepayAPI checkout in plain PHP (7.4+, curl extension).
 //
 // Environment: SECUREPAY_SECRET_KEY, SECUREPAY_PUBLISHABLE_KEY,
-//   SECUREPAY_MODE (sandbox by default; live after the account passes review),
+//   SECUREPAY_MODE (sandbox by default; live in production, with the same keys),
 //   SECUREPAY_NOTIFY_URL (optional: https://your-public-host/pay.php?notify=1).
-// The page's origin must be registered on the account (Developer section).
+// The page's origin must be registered on the account: its website and subdomains
+// are; securepayAPI adds any other domain on request.
 //
 // GET  pay.php          -> creates an intent and shows the widget
 // GET  pay.php?check=1  -> server-side confirmation of the intent this session created

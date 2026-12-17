@@ -1,7 +1,7 @@
 {
   "name": "securepayapi",
   "displayName": "securepayAPI",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "securepayAPI card payments for Cursor: the securepayapi-checkout integration skill (Payment Intents, embedded widget, hosted checkout, subscriptions). USD only on the API; no public refund API.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",

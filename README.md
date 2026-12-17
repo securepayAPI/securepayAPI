@@ -100,7 +100,7 @@ application, and approval is not guaranteed.
 
 ## Support
 
-Chat on https://securepayapi.com and in the dashboard; support@securepayapi.com.
+Chat in the dashboard (https://app.securepayapi.com); support@securepayapi.com.
 Operated by Lumiria LLC.
 
 License: MIT (examples and docs in this repository).

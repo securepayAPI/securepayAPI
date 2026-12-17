@@ -9,7 +9,7 @@ import express from 'express';
 const API = 'https://checkout.securepayapi.com/api/v1/payment-intents';
 const SECRET = process.env.SECUREPAY_SECRET_KEY;
 const PUBLISHABLE = process.env.SECUREPAY_PUBLISHABLE_KEY;
-const MODE = process.env.SECUREPAY_MODE || 'sandbox'; // 'live' after review
+const MODE = process.env.SECUREPAY_MODE || 'sandbox'; // 'live' in production; the keys are the same
 const NOTIFY_URL = process.env.SECUREPAY_NOTIFY_URL || undefined;
 const PORT = Number(process.env.PORT || 3000);
 if (!SECRET || !PUBLISHABLE) throw new Error('Set SECUREPAY_SECRET_KEY and SECUREPAY_PUBLISHABLE_KEY');
@@ -48,8 +48,13 @@ async function confirm(orderId) {
   if (!o) return { status: null, paid: false };
   const r = await fetch(API + '/' + encodeURIComponent(o.intentId), { headers: auth });
   const pi = await r.json();
-  if (r.ok && pi.status === 'succeeded' && pi.amount === o.amount && pi.currency === 'USD' && pi.mode === MODE) {
-    o.paid = true; // idempotent: fulfil once
+  if (r.ok && pi.status === 'succeeded') {
+    if (pi.amount === o.amount && pi.currency === 'USD' && pi.mode === MODE) {
+      o.paid = true; // idempotent: fulfil once
+    } else {
+      // Not "unpaid": a payment went through that is not this order's. A person decides.
+      console.error('payment does not match order', orderId, 'intent', o.intentId);
+    }
   }
   // 'processing' = the charge was sent and is not final: wait and read again.
   return { status: r.ok ? pi.status : null, paid: o.paid };
@@ -83,4 +88,6 @@ fetch('/create', { method: 'POST' }).then(r => r.json()).then(({ orderId, client
 });
 </script>`));
 
+// A real shop also runs confirm() on a schedule for every order still unpaid:
+// the customer may close the page, and notify_url stops after a few tries.
 app.listen(PORT, () => console.log('http://localhost:' + PORT));
