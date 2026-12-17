@@ -111,7 +111,8 @@ for a sandbox payment.
 - USD only for the API, the widget and subscriptions.
 - There is no public refund API: refunds are made in the dashboard.
 - The hosted checkout page cannot carry the merchant's logo or colours.
-- Live keys come after the merchant's account passes document review.
+- API keys, sandbox included, work only after the merchant's account passes
+  document review.
 
 ## Before going live
 

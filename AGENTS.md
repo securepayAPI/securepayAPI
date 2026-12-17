@@ -87,7 +87,7 @@ as a hint, read the intent back (step 3), make the handler idempotent.
 - USD only for API, widget, WooCommerce plugin and subscriptions.
 - No public refund API: refunds are made in the merchant dashboard.
 - The hosted checkout page cannot be branded (no logo or colours).
-- Live keys come after the merchant's account passes document review
+- API keys, sandbox included, work only after the account passes document review
   (https://app.securepayapi.com/join). No approval time is promised.
 - In Node there is a server-side client: `npm install securepayapi` (its
   README shows the same three steps).

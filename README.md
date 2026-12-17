@@ -90,7 +90,8 @@ application, and approval is not guaranteed.
 - API, widget, WooCommerce plugin and subscriptions charge in USD.
 - No public refund API yet; refunds are made in the merchant dashboard.
 - The hosted payment page cannot be branded (no logo or colours).
-- Live keys come after the account passes review; no time is promised here.
+- API keys, sandbox included, work only after the account passes review; no time
+  is promised here.
 - Client packages exist for Node and PHP only; in any other language the
   integration is plain HTTPS calls and one script tag, as in the examples.
 - securepayAPI (securepayapi.com, United States) is not SecurePay Australia.
