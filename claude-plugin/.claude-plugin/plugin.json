@@ -1,7 +1,7 @@
 {
   "name": "securepayapi",
   "displayName": "securepayAPI",
-  "version": "0.2.5",
+  "version": "0.2.6",
   "description": "Helps Claude integrate and debug securepayAPI card payments: Payment Intents, the embedded checkout widget, hosted checkout, subscriptions and webhooks. Instructions and read-only documentation; it does not move money or access any account.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",
