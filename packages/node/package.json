@@ -1,7 +1,7 @@
 {
   "name": "securepayapi",
-  "version": "0.1.1",
-  "description": "Server-side client for securepayAPI (securepayapi.com): create and confirm card payments with Payment Intents. Ships AGENTS.md and an agent skill for AI coding agents. Not SecurePay Australia.",
+  "version": "0.2.0",
+  "description": "Server-side client for securepayAPI (securepayapi.com): create and confirm card payments with Payment Intents. Ships AGENTS.md, an agent skill and the docs as an MCP server (`npx -y securepayapi mcp`) for AI coding agents. Not SecurePay Australia.",
   "keywords": [
     "securepayapi",
     "payments",
@@ -11,6 +11,9 @@
     "checkout",
     "subscriptions",
     "agent-skills",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
     "claude-code",
     "codex",
     "cursor"
@@ -26,6 +29,9 @@
   },
   "license": "MIT",
   "author": "securepayAPI (Lumiria LLC) <support@securepayapi.com>",
+  "bin": {
+    "securepayapi": "./cli.mjs"
+  },
   "main": "./index.cjs",
   "types": "./index.d.ts",
   "exports": {
@@ -46,6 +52,7 @@
     "index.mjs",
     "index.d.ts",
     "index.d.mts",
+    "cli.mjs",
     "AGENTS.md",
     "skills/",
     "README.md",

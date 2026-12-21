@@ -21,6 +21,19 @@ This package carries its own instructions, readable with no network access:
 Read `AGENTS.md` before writing a call. Field names here are the API's own
 (`notify_url`, `externalid`, `client_secret`); nothing is renamed.
 
+## The docs as an MCP server
+
+```json
+{ "mcpServers": { "securepayapi-docs": { "command": "npx", "args": ["-y", "securepayapi", "mcp"] } } }
+```
+
+`securepayapi mcp` serves the securepayAPI documentation to an MCP client over
+stdio: three tools, `search_docs`, `get_page` and `list_pages`. It is read-only,
+takes no API key, cannot create a payment or read an account, and reads nothing
+from your computer. It is a bridge to the public docs server, so the pages are
+always the current ones; a client that can connect to a URL needs nothing
+installed: `https://doc.securepayapi.com/mcp`.
+
 ## Use
 
 ```js

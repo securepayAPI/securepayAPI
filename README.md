@@ -39,6 +39,13 @@ plugins and the extension above connect it for you; to add only the server:
 claude mcp add --transport http securepayapi-docs https://doc.securepayapi.com/mcp
 ```
 
+For a client that starts a command instead of connecting to a URL, the npm
+package carries the same server over stdio:
+
+```json
+{ "mcpServers": { "securepayapi-docs": { "command": "npx", "args": ["-y", "securepayapi", "mcp"] } } }
+```
+
 Cursor and VS Code settings: https://doc.securepayapi.com/for-ai-agents
 
 ## The integration in three steps

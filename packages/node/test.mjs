@@ -181,3 +181,86 @@ test('the live API refuses a made-up key in the documented error shape', { skip:
     e instanceof SecurePayAPIError && e.status === 401 && e.type === 'authentication' && e.code === 'invalid_api_key');
   await assert.rejects(sp.paymentIntents.retrieve('pi_doesnotexist'), (e) => e.status === 401);
 });
+
+// --- securepayapi mcp ---
+import { createBridge, runMcp, DOCS_MCP_URL } from './cli.mjs';
+import { PassThrough } from 'node:stream';
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+
+const rpc = (id, method, params) => JSON.stringify({ jsonrpc: '2.0', id, method, ...(params ? { params } : {}) });
+
+test('mcp: a message goes to the docs server as it is and its answer comes back', async () => {
+  const seen = [];
+  const bridge = createBridge({
+    fetch: async (url, init) => {
+      seen.push({ url, init });
+      const m = JSON.parse(init.body);
+      if (m.id === undefined) return new Response('', { status: 202 });
+      return json(200, { jsonrpc: '2.0', id: m.id, result: m.method === 'initialize' ? { protocolVersion: '2025-06-18' } : { ok: true } });
+    },
+  });
+  const hello = rpc(1, 'initialize', { protocolVersion: '2025-06-18' });
+  assert.deepEqual((await bridge.handle(hello)).map(JSON.parse), [{ jsonrpc: '2.0', id: 1, result: { protocolVersion: '2025-06-18' } }]);
+  assert.equal(seen[0].url, DOCS_MCP_URL);
+  assert.equal(seen[0].init.body, hello);
+  assert.equal(seen[0].init.redirect, 'error');
+  assert.equal(seen[0].init.headers['MCP-Protocol-Version'], undefined);
+  // A notification has no answer; later requests name the agreed revision.
+  assert.deepEqual(await bridge.handle(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })), []);
+  await bridge.handle(rpc(2, 'tools/list'));
+  assert.equal(seen[2].init.headers['MCP-Protocol-Version'], '2025-06-18');
+  // A message that names its own revision is not contradicted by a header.
+  await bridge.handle(rpc(3, 'tools/list', { _meta: { 'io.modelcontextprotocol/protocolVersion': '2026-07-28' } }));
+  assert.equal(seen[3].init.headers['MCP-Protocol-Version'], undefined);
+  assert.deepEqual(await bridge.handle('   '), []);
+});
+
+test('mcp: every request gets an answer, also when the server cannot be reached', async () => {
+  const down = createBridge({ fetch: async () => { throw Object.assign(new Error('fetch failed'), { cause: { code: 'ENOTFOUND' } }); } });
+  const [lost] = (await down.handle(rpc(7, 'tools/list'))).map(JSON.parse);
+  assert.equal(lost.id, 7);
+  assert.match(lost.error.message, /could not be reached \(ENOTFOUND\)/);
+  assert.deepEqual(await down.handle(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' })), []);
+  const [bad] = (await down.handle('{not json')).map(JSON.parse);
+  assert.equal(bad.error.code, -32700);
+  // An error the server words itself is passed on, whatever the HTTP status.
+  const refused = createBridge({ fetch: async () => json(429, { jsonrpc: '2.0', id: 8, error: { code: -32000, message: 'Too many requests' } }) });
+  assert.equal(JSON.parse((await refused.handle(rpc(8, 'tools/call')))[0]).error.message, 'Too many requests');
+  const page = createBridge({ fetch: async () => new Response('<html>Bad gateway</html>', { status: 502 }) });
+  assert.match(JSON.parse((await page.handle(rpc(9, 'tools/list')))[0]).error.message, /502/);
+  const empty = createBridge({ fetch: async () => new Response('', { status: 500 }) });
+  assert.equal(JSON.parse((await empty.handle(rpc(10, 'tools/list')))[0]).id, 10);
+});
+
+test('mcp: one line out per answer, and the run ends when the input ends', async () => {
+  const input = new PassThrough();
+  const output = new PassThrough();
+  let out = '';
+  output.on('data', (c) => (out += c));
+  const done = runMcp({ input, output, fetch: async (url, init) => json(200, { jsonrpc: '2.0', id: JSON.parse(init.body).id, result: {} }) });
+  input.write(rpc(1, 'ping') + '\n' + rpc(2, 'ping') + '\r\n');
+  input.end(rpc(3, 'ping'));
+  await done;
+  assert.deepEqual(out.trim().split('\n').map((l) => JSON.parse(l).id).sort(), [1, 2, 3]);
+});
+
+test('mcp: the command over the live docs server lists the three tools', { skip: Boolean(process.env.SECUREPAY_OFFLINE) }, async () => {
+  const child = spawn(process.execPath, [fileURLToPath(new URL('./cli.mjs', import.meta.url)), 'mcp'], { stdio: ['pipe', 'pipe', 'pipe'] });
+  let out = '';
+  let err = '';
+  child.stdout.on('data', (c) => (out += c));
+  child.stderr.on('data', (c) => (err += c));
+  child.stdin.write(rpc(1, 'initialize', { protocolVersion: '2025-06-18', capabilities: {}, clientInfo: { name: 'test', version: '0' } }) + '\n');
+  child.stdin.write(JSON.stringify({ jsonrpc: '2.0', method: 'notifications/initialized' }) + '\n');
+  child.stdin.write(rpc(2, 'tools/list') + '\n');
+  child.stdin.end(rpc(3, 'tools/call', { name: 'search_docs', arguments: { query: 'webhook' } }) + '\n');
+  const code = await new Promise((resolve) => child.on('close', resolve));
+  assert.equal(code, 0);
+  assert.equal(err, '');
+  const answers = Object.fromEntries(out.trim().split('\n').map((l) => JSON.parse(l)).map((a) => [a.id, a]));
+  assert.equal(answers[1].result.protocolVersion, '2025-06-18');
+  assert.deepEqual(answers[2].result.tools.map((t) => t.name).sort(), ['get_page', 'list_pages', 'search_docs']);
+  assert.equal(answers[3].error, undefined);
+  assert.ok(answers[3].result.content.length > 0);
+});
