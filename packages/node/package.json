@@ -30,7 +30,7 @@
   "license": "MIT",
   "author": "securepayAPI (Lumiria LLC) <support@securepayapi.com>",
   "bin": {
-    "securepayapi": "./cli.mjs"
+    "securepayapi": "cli.mjs"
   },
   "main": "./index.cjs",
   "types": "./index.d.ts",
