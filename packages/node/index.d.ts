@@ -25,7 +25,7 @@ export interface CreatePaymentIntentParams {
   /** 5 to 100 characters. */
   descriptor?: string;
   theme?: 'light' | 'dark';
-  /** Overrides the client's mode for this one intent. */
+  /** May only repeat the client's mode; another one is refused (`mode_mismatch`). */
   mode?: Mode;
   /** Recurring agreement set-up; see the docs (recurring-payments). */
   subscription?: Record<string, unknown>;

@@ -1,6 +1,6 @@
 {
   "name": "securepayapi",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Server-side client for securepayAPI (securepayapi.com): create and confirm card payments with Payment Intents. Ships AGENTS.md, an agent skill and the docs as an MCP server (`npx -y securepayapi mcp`) for AI coding agents. Not SecurePay Australia.",
   "keywords": [
     "securepayapi",

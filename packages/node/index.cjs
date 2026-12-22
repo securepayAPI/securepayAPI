@@ -5,7 +5,7 @@
 // https://doc.securepayapi.com and AGENTS.md in this package apply as written.
 
 const BASE_URL = 'https://checkout.securepayapi.com';
-const VERSION = '0.2.0';
+const VERSION = '0.3.0';
 const MAX_TIMER_MS = 2147483647;
 
 class SecurePayAPIError extends Error {
@@ -66,7 +66,9 @@ class SecurePayAPI {
       throw new SecurePayAPIError('No fetch available: use Node 18 or newer, or pass options.fetch.', { code: 'fetch_missing' });
     }
     const t = Number(opts.timeoutMs);
-    this.mode = opts.mode;
+    // Fixed for the life of the client: what is created and what is confirmed
+    // are compared against it, so it cannot be reassigned afterwards.
+    Object.defineProperty(this, 'mode', { value: opts.mode, enumerable: true, writable: false, configurable: false });
     this.#key = key;
     this.#base = String(opts.baseUrl || BASE_URL).replace(/\/+$/, '');
     this.#timeout = Number.isFinite(t) && t > 0 ? Math.min(t, MAX_TIMER_MS) : 30000;
@@ -74,7 +76,9 @@ class SecurePayAPI {
 
     this.paymentIntents = {
       /**
-       * Create a payment intent. `mode` is taken from the client unless given.
+       * Create a payment intent in the client's mode. A `mode` in the params
+       * may repeat it; another one is refused, so that nothing passed along
+       * with an order can turn a sandbox client live, or a live one sandbox.
        * There is NO idempotency key: every call creates a new intent, so this
        * method never retries; after a timeout, check your own order first.
        */
@@ -83,9 +87,11 @@ class SecurePayAPI {
           throw new SecurePayAPIError('paymentIntents.create needs { amount, currency }.', { code: 'invalid_request' });
         }
         // A `mode` left undefined or null must not fall through to the API's
-        // default (live): the client's own mode stands unless one is named.
-        const mode = params.mode === undefined || params.mode === null ? this.mode : params.mode;
-        return this.#request('POST', '/api/v1/payment-intents', { ...params, mode });
+        // default (live): the client's own mode is always the one sent.
+        if (params.mode !== undefined && params.mode !== null && params.mode !== this.mode) {
+          throw new SecurePayAPIError(`This client is in ${this.mode} mode and cannot create an intent in another mode. Create a second client for it.`, { code: 'mode_mismatch' });
+        }
+        return this.#request('POST', '/api/v1/payment-intents', { ...params, mode: this.mode });
       },
       /** Read an intent back. Pass the id YOUR server stored, never one from the browser. */
       retrieve: (id) => this.#request('GET', '/api/v1/payment-intents/' + encodeURIComponent(requireId(id))),

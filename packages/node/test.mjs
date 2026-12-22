@@ -89,13 +89,30 @@ test('create sends the key, the mode of the client and the fields as given', asy
   assert.deepEqual(r.calls[0].body, { amount: 2000, currency: 'USD', externalid: 'o1', notify_url: 'https://example.com/n', mode: 'sandbox' });
 });
 
-test('an explicit mode on create wins; undefined or null falls back to the client mode', async () => {
+test('create never leaves the client mode: another mode is refused before anything is sent', async () => {
   const r = recorder(() => json(200, { id: 'pi_2' }));
   const sp = client(r.fetch, 'sandbox');
-  await sp.paymentIntents.create({ amount: 1, currency: 'USD', mode: 'live' });
+  for (const mode of ['live', 'LIVE', '', 0, false, 'test']) {
+    assert.throws(() => sp.paymentIntents.create({ amount: 1, currency: 'USD', mode }), (e) => e instanceof SecurePayAPIError && e.code === 'mode_mismatch', JSON.stringify(mode));
+  }
+  const live = client(r.fetch, 'live');
+  assert.throws(() => live.paymentIntents.create({ amount: 1, currency: 'USD', mode: 'sandbox' }), (e) => e.code === 'mode_mismatch');
+  assert.equal(r.calls.length, 0);
+  await sp.paymentIntents.create({ amount: 1, currency: 'USD', mode: 'sandbox' });
   await sp.paymentIntents.create({ amount: 1, currency: 'USD', mode: undefined });
   await sp.paymentIntents.create({ amount: 1, currency: 'USD', mode: null });
-  assert.deepEqual(r.calls.map((c) => c.body.mode), ['live', 'sandbox', 'sandbox']);
+  assert.deepEqual(r.calls.map((c) => c.body.mode), ['sandbox', 'sandbox', 'sandbox']);
+});
+
+test('the mode of a client cannot be changed after it is made', async () => {
+  const r = recorder(() => json(200, { id: 'pi_2' }));
+  const sp = client(r.fetch, 'sandbox');
+  assert.throws(() => { sp.mode = 'live'; }, TypeError);
+  assert.throws(() => Object.defineProperty(sp, 'mode', { value: 'live' }), TypeError);
+  assert.equal(sp.mode, 'sandbox');
+  await sp.paymentIntents.create({ amount: 1, currency: 'USD' });
+  assert.equal(r.calls[0].body.mode, 'sandbox');
+  assert.equal(sp.paymentState({ status: 'succeeded', amount: 1, currency: 'USD', mode: 'live' }, { amount: 1 }), 'mismatch');
 });
 
 test('retrieve and setExternalId address the intent, with the id escaped', async () => {
