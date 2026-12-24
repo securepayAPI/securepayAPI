@@ -5,7 +5,7 @@
 // https://doc.securepayapi.com and AGENTS.md in this package apply as written.
 
 const BASE_URL = 'https://checkout.securepayapi.com';
-const VERSION = '0.3.0';
+const VERSION = '0.3.1';
 const MAX_TIMER_MS = 2147483647;
 
 class SecurePayAPIError extends Error {

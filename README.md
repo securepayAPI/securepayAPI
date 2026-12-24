@@ -95,7 +95,7 @@ application, and approval is not guaranteed.
 ## Honest limits
 
 - API, widget, WooCommerce plugin and subscriptions charge in USD.
-- No public refund API yet; refunds are made in the merchant dashboard.
+- Refunds, full or partial, are made from the server with the secret key: `POST /api/v1/payment-intents/{id}/refund` (https://doc.securepayapi.com/refunds).
 - The hosted payment page cannot be branded (no logo or colours).
 - API keys, sandbox included, work only after the account passes review; no time
   is promised here.

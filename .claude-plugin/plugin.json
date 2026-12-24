@@ -1,6 +1,6 @@
 {
   "name": "securepayapi",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "securepayAPI card payments: Payment Intents, embedded widget, hosted checkout, subscriptions. Agent skill for integrating and debugging.",
   "author": {
     "name": "securepayAPI (Lumiria LLC)",

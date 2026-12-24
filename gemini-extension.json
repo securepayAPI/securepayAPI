@@ -1,6 +1,6 @@
 {
   "name": "securepayapi",
-  "version": "0.2.2",
+  "version": "0.2.3",
   "description": "Integrate securepayAPI card payments: Payment Intents, embedded widget, hosted checkout, subscriptions.",
   "contextFileName": "AGENTS.md",
   "mcpServers": {
