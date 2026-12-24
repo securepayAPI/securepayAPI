@@ -121,7 +121,11 @@ as a hint, read the intent back (step 3), make the handler idempotent.
 ## Honest limits
 
 - USD only for API, widget, WooCommerce plugin and subscriptions.
-- No public refund API: refunds are made in the merchant dashboard.
+- Refunds work by API, full or partial, with the secret key:
+  `POST https://checkout.securepayapi.com/api/v1/payment-intents/{id}/refund`.
+  Send `{}` for a full refund. A partial refund sends `amount` as a decimal
+  string in dollars (`"12.34"`, not minor units) plus an `idempotencyKey`.
+  Details and retry rules: https://doc.securepayapi.com/refunds
 - The hosted checkout page cannot be branded (no logo or colours).
 - API keys, sandbox included, work only after the account passes document review
   (https://app.securepayapi.com/join). No approval time is promised.
