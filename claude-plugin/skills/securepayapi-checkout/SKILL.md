@@ -203,6 +203,10 @@ An expired intent has no status of its own: compare `expires_at` with the clock.
 - **Webhooks** set up in the dashboard are signed and describe the transaction,
   not the intent. Verify the signature on the raw body with the webhook signing
   secret (not the API secret) and expect repeated and out-of-order deliveries.
+- **Who paid is on the transaction.** The webhook payload has no payer e-mail
+  or name. Read `GET https://app.securepayapi.com/api/v1/transactions/{id}`
+  with the webhook's `id`: `customeremail` and `cardholder` are there (both
+  optional on wallet payments).
 
 ## Limits to tell the user about
 
